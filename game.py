@@ -93,7 +93,8 @@ def main() -> None:
     print(f"\n  {WORD_LEN}文字のひらがなを {MAX_TRIES} 回以内に当ててください。")
     print_legend()
 
-    for attempt in range(1, MAX_TRIES + 1):
+    attempt = 1
+    while attempt <= MAX_TRIES:
         print(f"  {BOLD}[{attempt}/{MAX_TRIES}]{RESET} ひらがな{WORD_LEN}文字を入力: ", end="")
 
         try:
@@ -102,13 +103,8 @@ def main() -> None:
             print(f"\n\n  {CYAN}また遊んでね！{RESET}\n")
             sys.exit(0)
 
-        # バリデーション
         if len(guess) != WORD_LEN:
             print(f"  {RED}ちょうど{WORD_LEN}文字入力してください。{RESET}\n")
-            attempt -= 1
-            # ループを再試行するためにインデックスを戻す
-            # （forループなので continueして同回数を消費しないよう再構築）
-            # 簡易実装: 回数を無駄にしないためwhileに変更済み (下記参照)
             continue
 
         if not all('ぁ' <= c <= 'ゖ' for c in guess):
@@ -117,6 +113,7 @@ def main() -> None:
 
         feedback = get_feedback(guess, answer)
         guesses.append((guess, feedback))
+        attempt += 1
 
         print_board(guesses, MAX_TRIES - len(guesses))
         print_legend()
@@ -124,7 +121,7 @@ def main() -> None:
         if guess == answer:
             msgs = ["", "神業！", "素晴らしい！", "よくできました！",
                     "いい感じ！", "ギリギリ！", "運が良かった！"]
-            print(f"  {GREEN}{BOLD} 正解！ {RESET} {msgs[attempt]}  ({attempt}回目)\n")
+            print(f"  {GREEN}{BOLD} 正解！ {RESET} {msgs[attempt - 1]}  ({attempt - 1}回目)\n")
             return
 
     print(f"  {RED}残念... 正解は「{BOLD}{answer}{RESET}{RED}」でした。{RESET}\n")
